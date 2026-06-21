@@ -1,0 +1,201 @@
+@if (!isLoading) {
+  <div class="profile-dashboard bg-light py-5 min-vh-100">
+    <div class="container">
+      
+      <!-- Profile Header Card -->
+      <div class="premium-card bg-main text-white p-4 mb-4 d-flex align-items-center gap-4 border-0">
+        <div class="avatar-circle bg-white text-main d-flex align-items-center justify-content-center fw-bold display-5 rounded-circle" style="width: 100px; height: 100px;">
+          {{ (studentData?.fullName || 'Student').charAt(0).toUpperCase() }}
+        </div>
+        <div>
+          <h2 class="mb-1 fw-bold">{{ studentData?.fullName || 'Student Name' }}</h2>
+          <p class="mb-0 opacity-75"><i class="fa-solid fa-graduation-cap me-2"></i>{{ studentData?.education || 'University Student' }}</p>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <!-- Dashboard Navigation -->
+        <div class="col-lg-3">
+          <div class="premium-card p-3 border-0 sticky-top" style="top: 100px;">
+            <div class="nav flex-column nav-pills custom-tabs" role="tablist" aria-orientation="vertical">
+              <button class="nav-link text-start mb-2 fw-medium" [class.active]="activeTab === 'profile'" (click)="setTab('profile')">
+                <i class="fa-regular fa-id-badge me-2 w-20px text-center"></i> Personal Info
+              </button>
+              <button class="nav-link text-start mb-2 fw-medium" [class.active]="activeTab === 'courses'" (click)="setTab('courses')">
+                <i class="fa-solid fa-book-open me-2 w-20px text-center"></i> My Courses
+              </button>
+              <button class="nav-link text-start mb-2 fw-medium" [class.active]="activeTab === 'jobs'" (click)="setTab('jobs')">
+                <i class="fa-solid fa-briefcase me-2 w-20px text-center"></i> Job Applications
+              </button>
+              <button class="nav-link text-start mb-2 fw-medium" [class.active]="activeTab === 'volunteers'" (click)="setTab('volunteers')">
+                <i class="fa-solid fa-handshake-angle me-2 w-20px text-center"></i> Volunteer Work
+              </button>
+              <button class="nav-link text-start fw-medium" [class.active]="activeTab === 'wishlist'" (click)="setTab('wishlist')">
+                <i class="fa-regular fa-heart me-2 w-20px text-center"></i> Saved Items
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dashboard Content -->
+        <div class="col-lg-9">
+          <div class="premium-card p-4 border-0 min-vh-50">
+            
+            <!-- Tab: Profile Info -->
+            <div *ngIf="activeTab === 'profile'" class="animate-fade-in">
+              <h4 class="fw-bold font-heading mb-4 text-dark border-bottom pb-3">Personal Information</h4>
+              <form [formGroup]="profileForm" (ngSubmit)="onSubmit()">
+                <div class="row g-4">
+                  <div class="col-md-6">
+                    <label class="form-label fw-medium small text-muted">Full Name</label>
+                    <input type="text" class="form-control" formControlName="fullName" />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label fw-medium small text-muted">Phone Number</label>
+                    <input type="tel" class="form-control" formControlName="phone" />
+                  </div>
+                  <div class="col-md-12">
+                    <label class="form-label fw-medium small text-muted">Education</label>
+                    <input type="text" class="form-control" formControlName="education" placeholder="e.g. Computer Science" />
+                  </div>
+                  <div class="col-md-12">
+                    <label class="form-label fw-medium small text-muted">Skills</label>
+                    <textarea class="form-control" formControlName="skills" rows="3" placeholder="Enter your skills separated by commas"></textarea>
+                  </div>
+                  <div class="col-md-12">
+                    <label class="form-label fw-medium small text-muted">Career Goal</label>
+                    <textarea class="form-control" formControlName="careerGoal" rows="2"></textarea>
+                  </div>
+                </div>
+                <div class="d-flex justify-content-end mt-4 pt-3 border-top">
+                  <button type="submit" class="btn btn-main px-4 py-2" [disabled]="profileForm.invalid">
+                    <i class="fa-solid fa-floppy-disk me-2"></i> Save Changes
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Tab: Courses -->
+            <div *ngIf="activeTab === 'courses'" class="animate-fade-in">
+              <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+                <h4 class="fw-bold font-heading mb-0 text-dark">Enrolled Courses</h4>
+                <a routerLink="/courses" class="btn btn-sm btn-outline-main">Browse More Courses</a>
+              </div>
+              <div class="row g-3">
+                <div class="col-12" *ngFor="let course of enrolledCourses">
+                  <div class="p-3 border rounded-3 bg-light d-flex justify-content-between align-items-center transition-normal hover-lift">
+                    <div>
+                      <h6 class="fw-bold mb-1">{{ course.courseDetails?.name || 'Unknown Course' }}</h6>
+                      <small class="text-muted"><i class="fa-solid fa-hashtag me-1"></i> Course ID: {{ course.courseId }}</small>
+                    </div>
+                    <div class="text-end" style="min-width: 120px;">
+                      <span class="badge" [ngClass]="course.status === 'Completed' ? 'bg-success' : 'bg-primary'">{{ course.status || 'Pending' }}</span>
+                    </div>
+                  </div>
+                </div>
+                <div *ngIf="enrolledCourses.length === 0" class="text-center py-4">
+                  <p class="text-muted mb-0">You are not enrolled in any courses.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab: Jobs -->
+            <div *ngIf="activeTab === 'jobs'" class="animate-fade-in">
+              <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+                <h4 class="fw-bold font-heading mb-0 text-dark">Job Applications</h4>
+                <a routerLink="/jobs" class="btn btn-sm btn-outline-main">Find Jobs</a>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                  <thead class="table-light text-muted small">
+                    <tr>
+                      <th>Company</th>
+                      <th>Position</th>
+                      <th>Applied On</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let job of jobApplications">
+                      <td class="fw-bold text-dark">{{ job.companyName || 'Unknown Company' }}</td>
+                      <td>{{ job.jobTitle || 'Unknown Position' }}</td>
+                      <td>{{ job.appliedAt | date:'mediumDate' }}</td>
+                      <td>
+                        <span class="badge rounded-pill bg-info text-dark">Submitted</span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div *ngIf="jobApplications.length === 0" class="text-center py-4">
+                  <p class="text-muted mb-0">No job applications found.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab: Volunteers -->
+            <div *ngIf="activeTab === 'volunteers'" class="animate-fade-in">
+              <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+                <h4 class="fw-bold font-heading mb-0 text-dark">Volunteer Work</h4>
+                <a routerLink="/voluntering" class="btn btn-sm btn-outline-main">Explore Opportunities</a>
+              </div>
+              <div class="row g-3">
+                <div class="col-12" *ngFor="let vol of volunteerWork">
+                  <div class="p-4 border rounded-3 bg-white shadow-sm d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center gap-3">
+                      <div class="bg-main-light text-main p-3 rounded-circle">
+                        <i class="fa-solid fa-hands-holding-child fs-4"></i>
+                      </div>
+                      <div>
+                        <h6 class="fw-bold mb-1">{{ vol.opportunityTitle || 'Unknown Opportunity' }}</h6>
+                        <span class="text-muted small">Applied: {{ vol.appliedAt | date:'shortDate' }}</span>
+                      </div>
+                    </div>
+                    <div class="text-end">
+                      <span class="badge border" [ngClass]="{
+                          'bg-warning bg-opacity-10 text-warning border-warning': vol.status === 'Pending',
+                          'bg-success bg-opacity-10 text-success border-success': vol.status === 'Approved',
+                          'bg-danger bg-opacity-10 text-danger border-danger': vol.status === 'Rejected'
+                        }">{{ vol.status || 'Pending' }}</span>
+                    </div>
+                  </div>
+                </div>
+                <div *ngIf="volunteerWork.length === 0" class="text-center py-4">
+                  <p class="text-muted mb-0">No volunteer applications found.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab: Wishlist -->
+            <div *ngIf="activeTab === 'wishlist'" class="animate-fade-in">
+              <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+                <h4 class="fw-bold font-heading mb-0 text-dark">Saved Items</h4>
+              </div>
+              <div class="list-group list-group-flush">
+                <div class="list-group-item d-flex justify-content-between align-items-center py-3 px-0 border-bottom" *ngFor="let item of wishlist">
+                  <div class="d-flex align-items-center gap-3">
+                    <span class="badge bg-primary">Course</span>
+                    <span class="fw-medium text-dark">{{ item.courseName || 'Unknown Course' }}</span>
+                  </div>
+                  <div class="d-flex align-items-center gap-3">
+                    <small class="text-muted d-none d-sm-block">Saved on {{ item.addedDate | date:'shortDate' }}</small>
+                    <button class="btn btn-sm btn-light text-danger" title="Remove from wishlist"><i class="fa-solid fa-trash"></i></button>
+                  </div>
+                </div>
+              </div>
+              <div *ngIf="wishlist.length === 0" class="text-center py-5">
+                <i class="fa-regular fa-heart fs-1 text-muted opacity-25 mb-3"></i>
+                <h6 class="text-muted">Your wishlist is empty</h6>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+} @else {
+  <div class="min-vh-100 d-flex flex-column align-items-center justify-content-center bg-light">
+    <div class="spinner-border text-main mb-3" style="width: 3rem; height: 3rem;" role="status"></div>
+    <h5 class="text-muted">Loading your dashboard...</h5>
+  </div>
+}

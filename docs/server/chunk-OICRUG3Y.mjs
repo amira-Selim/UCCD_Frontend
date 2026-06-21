@@ -1,0 +1,2 @@
+import './polyfills.server.mjs';
+import{a as n}from"./chunk-FMTPQMMU.mjs";import{Cc as o,Q as e,W as i}from"./chunk-UBIG4G4Q.mjs";var f=(()=>{class t{constructor(){this._http=i(o),this.baseUrl=`${n.baseUrl}/api/Students`}getAll(){return this._http.get(this.baseUrl)}getById(r){return this._http.get(`${this.baseUrl}/${r}`)}static{this.\u0275fac=function(s){return new(s||t)}}static{this.\u0275prov=e({token:t,factory:t.\u0275fac,providedIn:"root"})}}return t})();export{f as a};

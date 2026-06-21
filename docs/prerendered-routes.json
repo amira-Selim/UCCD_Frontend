@@ -1,0 +1,27 @@
+{
+  "routes": [
+    "/",
+    "/about",
+    "/admin",
+    "/admin/courses",
+    "/admin/dashboard",
+    "/admin/jobs",
+    "/admin/messages",
+    "/admin/students",
+    "/admin/volunteers",
+    "/auth",
+    "/auth/login",
+    "/auth/register",
+    "/contact",
+    "/courses",
+    "/home",
+    "/jobs",
+    "/profile",
+    "/showStudent",
+    "/signout",
+    "/unauthorized",
+    "/volunteering",
+    "/wish-list",
+    "/workshops"
+  ]
+}
